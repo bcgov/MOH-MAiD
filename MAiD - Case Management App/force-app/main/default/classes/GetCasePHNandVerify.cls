@@ -59,23 +59,22 @@ public class GetCasePHNandVerify {
                 for (Case oldPHNCase : [ SELECT Id, Warning_Message_If_Any__c FROM Case WHERE RecordTypeId = :currentCase.RecordTypeId
                                         AND Id != :currentCase.Id AND PHN__c = :oldPHN AND Warning_Message_If_Any__c != null
                 ]) {
-                    oldPHNCase.Warning_Message_If_Any__c = null;
-                    casesToUpdate.put(oldPHNCase.Id, oldPHNCase);
+					if(oldPHNCase.Warning_Message_If_Any__c == Label.Duplicate_PHN_Warning){
+						oldPHNCase.Warning_Message_If_Any__c = null;
+						casesToUpdate.put(oldPHNCase.Id, oldPHNCase);						
+					}
                 }
             }
-            // A warning on the changed Case is stale until the new PHN checks below find a duplicate.
-            /*if (phnChanged) {
-                currentCase.Warning_Message_If_Any__c = null;
-            }*/
+			
             //Variables to check current case type
             Boolean currentIsDeathCase = MAID_DEATH_CASE_TYPES.contains(currentCase.Type);
             Boolean currentIsPlanningCase = MAID_PLANNING_CASE_TYPES.contains(currentCase.Type);
 
             // Logic only for Death and Planning type
             if (currentIsDeathCase || currentIsPlanningCase) {
-                    if (phnChanged || currentCase.Warning_Message_If_Any__c == Label.Duplicate_PHN_Warning) {
-                        currentCase.Warning_Message_If_Any__c = null;
-                    }
+                if (phnChanged || currentCase.Warning_Message_If_Any__c == Label.Duplicate_PHN_Warning){
+                    currentCase.Warning_Message_If_Any__c = null;
+                }
                 List<Case> existingCases = [ SELECT Id, Type, Status, Warning_Message_If_Any__c FROM Case
                                             WHERE RecordTypeId = :currentCase.RecordTypeId
                                             AND Id != :currentCase.Id
