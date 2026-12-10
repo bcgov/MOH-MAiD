@@ -31,22 +31,6 @@ private class GetCasePHNandVerifyTest {
             Prevent_save_on_duplicate_PHN__c = false
         );
     }
-
-    // MAiD Cases cannot be inserted as Closed. Create a valid open Case first, then close it.
-    // The Ineligible type also requires these form fields before it can move to Closed.
-    private static Case makeClosedPlanningCase(String phn) {
-        Case planning = makeCase(phn, PLANNING_TYPE, OPEN_STATUS);
-        planning.X1632__c = 'Yes';
-        planning.X1633__c = 'Yes';
-        planning.X1634__c = 'Yes';
-        insert planning;
-
-        planning = reloadCase(planning.Id);
-        planning.Status = 'Closed';
-        update planning;
-        return reloadCase(planning.Id);
-    }
-
     private static Case reloadCase(Id caseId) {
         return [
             SELECT Id, PHN__c, Type, Status, Prevent_save_on_duplicate_PHN__c,
